@@ -1,5 +1,11 @@
 # Controle documental — kafka
 
+## MSG-KAFKA 2.0.1 — confirmação após escrever na saída (11/12/2026)
+
+- O comando `consumir` esvazia a saída padrão antes de confirmar cada offset. Falha de escrita preserva o offset da mensagem para o mesmo grupo.
+- KFK-21 e KFK-22 verificam a ordem e o fluxo de falha. A confirmação do Kafka continua independente do processamento que outra aplicação fizer com a linha recebida.
+- Um teste local com Apache Kafka 3.9.1 verificou publicação, leitura com saída redirecionada, offset 1 confirmado e ausência de offset para outro grupo quando o pipe foi fechado.
+
 Versão inicial: **1.0.0**, em 11/11/2026. Código auditado: `754092c70eeb10efb241d1e072cc05ab94931392`.
 
 | ID | Arquivo | Versão | Motivo |

@@ -66,3 +66,12 @@ Registre commit, versão de `docker-compose.yaml`, event schema e evidências do
 Suite `tests/test_rastreamento.py`, executada pelo workflow `testes.yml` com Python 3.12. Não valida a entrega real, reconexões, reprocessamento e duplicação entre produtores/consumidores. Esses gates dependem de teste integrado com Kafka e MongoDB.
 
 | KFK-20 | Distância acima de `2^53−1` e coordenadas inteiras gigantes | Erro de validação em Python antes da publicação; sem overflow numérico |
+
+## Saída do consumidor
+
+| ID | Cenário | Critério |
+| --- | --- | --- |
+| KFK-21 | Mensagem entregue à saída padrão | A saída é esvaziada antes do commit do offset. |
+| KFK-22 | Falha ao escrever na saída padrão | A CLI encerra a conexão do consumidor sem confirmar a mensagem. |
+
+Os casos `KFK-21` e `KFK-22` usam um consumidor simulado. A validação com broker verifica também uma linha recebida pela saída redirecionada e o offset observado pelo Kafka.

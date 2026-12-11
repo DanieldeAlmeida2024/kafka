@@ -1,5 +1,6 @@
 import json
 import unittest
+from unittest.mock import MagicMock, call, patch
 from mensageria.eventos import criar_evento
 from mensageria.servico import PublicadorEventos
 
@@ -66,3 +67,41 @@ class IsolamentoTopicosTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 main()
             produtor.assert_not_called()
+
+
+class ConsumoEventosTest(unittest.TestCase):
+    def test_cli_esvazia_saida_antes_de_confirmar_offset(self):
+        from principal import main
+
+        consumidor = MagicMock()
+        consumidor.__iter__.return_value = iter([MagicMock(value=b'evento de teste')])
+        ordem = MagicMock()
+        ordem.attach_mock(consumidor.commit, 'confirmar')
+        with patch('principal.criar_consumidor', return_value=consumidor), patch(
+            'sys.argv', ['principal.py', 'consumir', '--topico', 'laboratorio']
+        ), patch('principal.print', ordem.imprimir, create=True):
+            main()
+
+        self.assertEqual([
+            call.imprimir('evento de teste', flush=True),
+            call.confirmar(),
+        ], ordem.mock_calls)
+        consumidor.close.assert_called_once_with()
+
+    def test_cli_preserva_offset_se_escrita_da_saida_falhar(self):
+        from principal import main
+
+        consumidor = MagicMock()
+        consumidor.__iter__.return_value = iter([MagicMock(value=b'evento de teste')])
+
+        def escrever(_texto, *, flush=False):
+            if flush:
+                raise BrokenPipeError('saída indisponível')
+
+        with patch('principal.criar_consumidor', return_value=consumidor), patch(
+            'sys.argv', ['principal.py', 'consumir', '--topico', 'laboratorio']
+        ), patch('principal.print', escrever, create=True), self.assertRaises(BrokenPipeError):
+            main()
+
+        consumidor.commit.assert_not_called()
+        consumidor.close.assert_called_once_with()
