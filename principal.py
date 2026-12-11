@@ -47,7 +47,7 @@ def main():
         consumidor = criar_consumidor(args.servidor, args.topico, args.grupo)
         try:
             for mensagem in consumidor:
-                print(mensagem.value.decode('utf-8'))
+                print(mensagem.value.decode('utf-8'), flush=True)
                 consumidor.commit()
         except KeyboardInterrupt:
             print('Consumo interrompido.')
